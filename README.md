@@ -7,7 +7,7 @@ Public portfolio website for **Syed Ayaz Shareef**, Wellness & Nutrition Coach a
 - **ANC Branded Editorial Design**: Responsive layout featuring the official ANC logo (`assets/images/anc-logo.png`), Coach Syed Ayaz Shareef's portrait (`assets/images/coach-ayaz.png`), and bespoke wellness visuals.
 - **Direct Call & WhatsApp Integration**:
   - Top **Book Consultation** & **Book a Discovery Call** CTAs initiate a call to `+91 85558 44120`.
-  - Consultation form and interactive calculators send user details directly via WhatsApp (`8555844120`), with an email fallback to `syedayazshareef@gmail.com`.
+  - Consultation form and interactive calculators send user details directly via WhatsApp (`8555844120`), with an email fallback to `syedayazshareef@gmail.com` and Instagram `@wellness_coach_ayaz`.
 - **ANC Interactive Nutrition Toolkit**:
   1. **Calorie & Macro Estimator** (Mifflin-St Jeor BMR, TDEE & Protein/Carbs/Fats breakdown)
   2. **BMI & Waist-to-Height Ratio Checker** (South Asian / Indian metabolic cutoffs & target weight range)

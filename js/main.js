@@ -14,6 +14,7 @@
   }
 
   function clampNumber(val, min, max, fallback) {
+    if (val === '' || val === null || val === undefined) return fallback;
     const num = Number(val);
     if (!Number.isFinite(num)) return fallback;
     return Math.min(Math.max(num, min), max);
@@ -221,8 +222,8 @@
     if (barCarbs) barCarbs.style.width = `${cPct}%`;
     if (barFats) barFats.style.width = `${fPct}%`;
 
-    const goalText = calcGoal?.options[calcGoal.selectedIndex]?.text || goal;
-    const activityText = calcActivity?.options[calcActivity.selectedIndex]?.text || String(activity);
+    const goalText = calcGoal?.selectedOptions?.[0]?.text || calcGoal?.options?.[calcGoal.selectedIndex]?.text || goal;
+    const activityText = calcActivity?.selectedOptions?.[0]?.text || calcActivity?.options?.[calcActivity.selectedIndex]?.text || String(activity);
     const sexLabel = calcState.sex === 'male' ? 'Male' : 'Female';
 
     const waMessage =
@@ -254,6 +255,11 @@
   [calcAge, calcHeight, calcWeight, calcActivity, calcGoal].forEach((input) => {
     input?.addEventListener('input', updateCalculator);
     input?.addEventListener('change', updateCalculator);
+    input?.addEventListener('keyup', updateCalculator);
+  });
+
+  useEstimateBtn?.addEventListener('click', () => {
+    updateCalculator();
   });
 
   updateCalculator();
@@ -323,6 +329,12 @@
 
   [bmiHeight, bmiWeight, bmiWaist].forEach((input) => {
     input?.addEventListener('input', updateBmiTool);
+    input?.addEventListener('change', updateBmiTool);
+    input?.addEventListener('keyup', updateBmiTool);
+  });
+
+  sendBmiBtn?.addEventListener('click', () => {
+    updateBmiTool();
   });
 
   updateBmiTool();
@@ -354,7 +366,7 @@
     if (outWaterGlasses) outWaterGlasses.textContent = `~${glasses} glasses (250 ml)`;
     if (outFiberGrams) outFiberGrams.textContent = `${fiberGrams} g / day`;
 
-    const climateText = hydroClimate?.options[hydroClimate.selectedIndex]?.text || 'Moderate';
+    const climateText = hydroClimate?.selectedOptions?.[0]?.text || hydroClimate?.options?.[hydroClimate.selectedIndex]?.text || 'Moderate';
     const msg =
       `Hello Coach Syed Ayaz Shareef (ANC),\n` +
       `Here is my Hydration & Fiber snapshot:\n\n` +
@@ -370,6 +382,11 @@
   [hydroWeight, hydroExercise, hydroClimate].forEach((input) => {
     input?.addEventListener('input', updateHydrationTool);
     input?.addEventListener('change', updateHydrationTool);
+    input?.addEventListener('keyup', updateHydrationTool);
+  });
+
+  sendHydrationBtn?.addEventListener('click', () => {
+    updateHydrationTool();
   });
 
   updateHydrationTool();
@@ -438,8 +455,11 @@
   const plateFoodsList = document.getElementById('plateFoodsList');
   const sendPlateBtn = document.getElementById('sendPlateBtn');
 
+  let activePlateGoal = 'fat-loss';
+
   function updatePlateTool(goalKey) {
-    const preset = PLATE_PRESETS[goalKey] || PLATE_PRESETS['fat-loss'];
+    activePlateGoal = goalKey || 'fat-loss';
+    const preset = PLATE_PRESETS[activePlateGoal] || PLATE_PRESETS['fat-loss'];
     if (plateCenterLabel) {
       plateCenterLabel.textContent = preset.title.split(' ').slice(0, 2).join('\n');
     }
@@ -487,6 +507,10 @@
       });
       updatePlateTool(key);
     });
+  });
+
+  sendPlateBtn?.addEventListener('click', () => {
+    updatePlateTool(activePlateGoal);
   });
 
   updatePlateTool('fat-loss');
