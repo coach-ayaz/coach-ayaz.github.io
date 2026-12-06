@@ -1,14 +1,19 @@
 # coach-ayaz.github.io
 
-Public portfolio website for **Syed Ayaz Shareef**, Wellness & Nutrition Coach at **ANC — Ayaz Nutrition Center**, built for zero-config hosting on **GitHub Pages**.
+Public portfolio website for **Syed Ayaz Shareef**, Wellness & Nutrition Coach at **ANC — Ayaz Nutrition Center** (Mahbubnagar, Telangana), built for zero-config hosting on **GitHub Pages**.
 
 ## Features
 
-- **Modern Botanical & Clinical Editorial Design**: Responsive layout built with semantic HTML5, custom CSS variables (`Fraunces` + `Plus Jakarta Sans`), and bespoke wellness visuals.
-- **Interactive Coaching Program Filters**: Filter programs by focus area (`Weight & Metabolic`, `Gut & Hormones`, `Performance`) and pre-fill the consultation booking form in one click.
-- **Daily Calorie & Macro Estimator**: Live Mifflin-St Jeor BMR/TDEE & macro calculator that passes numbers directly into the consultation request.
-- **Wellness Insights & FAQ**: Full article reader modal and accessible FAQ accordion.
-- **GitHub Pages Compatible**: Uses relative paths (`./`) and includes `.nojekyll` and `404.html`, so it works both at `https://jalees.github.io/coach-ayaz.github.io/` and with a custom domain.
+- **ANC Branded Editorial Design**: Responsive layout featuring the official ANC logo (`assets/images/anc-logo.png`), Coach Syed Ayaz Shareef's portrait (`assets/images/syed-ayaz-shareef.jpg`), and bespoke wellness visuals.
+- **Direct Call & WhatsApp Integration**:
+  - Top **Book Consultation** & **Book a Discovery Call** CTAs initiate a call to `+91 85558 44120`.
+  - Consultation form and interactive calculators send user details directly via WhatsApp (`8555844120`), with an email fallback to `syedayazshareef@gmail.com`.
+- **ANC Interactive Nutrition Toolkit**:
+  1. **Calorie & Macro Estimator** (Mifflin-St Jeor BMR, TDEE & Protein/Carbs/Fats breakdown)
+  2. **BMI & Waist-to-Height Ratio Checker** (South Asian / Indian metabolic cutoffs & target weight range)
+  3. **Daily Hydration & Fiber Planner** (adjusted for weight, activity, and warm climate)
+  4. **ANC Balanced Plate Builder** (visual portion guide for Fat Loss, Blood Sugar, Muscle, and Gut Support)
+- **GitHub Pages Compatible**: Relative `./` asset paths, `.nojekyll`, and `404.html`.
 
 ## Project Structure
 
@@ -20,27 +25,17 @@ Public portfolio website for **Syed Ayaz Shareef**, Wellness & Nutrition Coach a
 ├── assets/
 │   ├── favicon.svg
 │   └── images/
+│       ├── anc-logo.png
 │       ├── clinic-interior.jpg
-│       ├── coach-portrait.jpg
-│       └── nutrition-spread.jpg
+│       ├── nutrition-spread.jpg
+│       └── syed-ayaz-shareef.jpg
 ├── css/
 │   └── styles.css
 └── js/
     └── main.js
 ```
 
-## Replacing Placeholder Content
-
-Search for `PLACEHOLDER` comments inside `index.html` and `js/main.js` to replace:
-- Biography, metrics (`500+`, `8+ Yrs`), and credentials
-- Portrait and ANC studio images in `assets/images/`
-- Sample client testimonials and wellness articles
-- Contact details (location, phone/WhatsApp, email, and social links)
-- Form backend: add a Formspree endpoint or Calendly embed link to `#consultForm` in `index.html`
-
 ## Deploying to GitHub Pages
 
-1. Push changes to the `main` branch of `https://github.com/jalees/coach-ayaz.github.io`.
-2. In the GitHub repository, open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select **Branch: `main`** and **`/ (root)`**, then click **Save**.
-4. Once built, your site will be live at `https://jalees.github.io/coach-ayaz.github.io/` (or your configured custom domain).
+- To serve at **`https://coach-ayaz.github.io/`**, create/transfer the repository under a GitHub organization or user named `coach-ayaz` (`coach-ayaz/coach-ayaz.github.io`) and enable **Settings → Pages → Deploy from a branch (`main` / `/ (root)`)**.
+- When hosted under `jalees/coach-ayaz.github.io`, GitHub Pages serves it as a project site at `https://jalees.github.io/coach-ayaz.github.io/`.

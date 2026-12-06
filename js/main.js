@@ -6,6 +6,19 @@
 (function () {
   'use strict';
 
+  const COACH_WHATSAPP = '918555844120';
+  const COACH_EMAIL = 'syedayazshareef@gmail.com';
+
+  function buildWhatsAppUrl(message) {
+    return `https://api.whatsapp.com/send?phone=${COACH_WHATSAPP}&text=${encodeURIComponent(message)}`;
+  }
+
+  function clampNumber(val, min, max, fallback) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(Math.max(num, min), max);
+  }
+
   /* ------------------------------------------------------------------------
      1. Sticky Header & Active Section Navigation
      ------------------------------------------------------------------------ */
@@ -109,22 +122,34 @@
           setTimeout(() => programFieldWrap.classList.remove('is-highlighted'), 1800);
         }
       }
-      const contactSection = document.getElementById('contact');
-      contactSection?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
   /* ------------------------------------------------------------------------
-     4. ANC Interactive Calorie & Macro Estimator (Mifflin-St Jeor)
+     4. ANC Interactive Nutrition Toolkit Tabs
      ------------------------------------------------------------------------ */
-  const calcState = {
-    sex: 'male',
-    age: 32,
-    height: 175,
-    weight: 78,
-    activity: 1.55,
-    goal: 'fat-loss',
-  };
+  const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
+  const toolPanels = Array.from(document.querySelectorAll('[data-tool-panel]'));
+
+  toolTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const targetId = tab.dataset.toolTab;
+      toolTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      toolPanels.forEach((panel) => {
+        panel.classList.toggle('is-active', panel.dataset.toolPanel === targetId);
+      });
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     4A. Tool 1: Calorie & Macro Estimator -> WhatsApp 8555844120
+     ------------------------------------------------------------------------ */
+  const calcState = { sex: 'male' };
 
   const sexButtons = Array.from(document.querySelectorAll('[data-calc-sex]'));
   const calcAge = document.getElementById('calcAge');
@@ -143,15 +168,6 @@
   const barCarbs = document.getElementById('barCarbs');
   const barFats = document.getElementById('barFats');
   const useEstimateBtn = document.getElementById('useEstimateBtn');
-  const consultMessage = document.getElementById('consultMessage');
-
-  let latestSummary = '';
-
-  function clampNumber(val, min, max, fallback) {
-    const num = Number(val);
-    if (!Number.isFinite(num)) return fallback;
-    return Math.min(Math.max(num, min), max);
-  }
 
   function updateCalculator() {
     if (!outTargetKcal) return;
@@ -167,7 +183,7 @@
     const tdee = Math.round(bmr * activity);
 
     let targetKcal = tdee;
-    let proteinFactor = 1.6; // g per kg bodyweight
+    let proteinFactor = 1.6;
     let fatRatio = 0.28;
 
     if (goal === 'fat-loss') {
@@ -206,9 +222,21 @@
     if (barFats) barFats.style.width = `${fPct}%`;
 
     const goalText = calcGoal?.options[calcGoal.selectedIndex]?.text || goal;
-    latestSummary =
-      `ANC Estimator Snapshot — Goal: ${goalText} | Target: ${targetKcal} kcal/day ` +
-      `(P: ${proteinGrams}g, C: ${carbGrams}g, F: ${fatGrams}g) | Stats: ${age}y, ${height}cm, ${weight}kg.`;
+    const activityText = calcActivity?.options[calcActivity.selectedIndex]?.text || String(activity);
+    const sexLabel = calcState.sex === 'male' ? 'Male' : 'Female';
+
+    const waMessage =
+      `Hello Coach Syed Ayaz Shareef (ANC),\n` +
+      `Here are my Nutrition Estimator numbers from the ANC website:\n\n` +
+      `• Profile: ${sexLabel}, ${age} yrs, ${height} cm, ${weight} kg\n` +
+      `• Activity: ${activityText}\n` +
+      `• Goal: ${goalText}\n` +
+      `• Estimated Daily Target: ${targetKcal.toLocaleString()} kcal/day\n` +
+      `• BMR: ${bmr.toLocaleString()} kcal | Maintenance (TDEE): ${tdee.toLocaleString()} kcal\n` +
+      `• Macros: Protein ${proteinGrams}g (${pPct}%), Carbs ${carbGrams}g (${cPct}%), Fats ${fatGrams}g (${fPct}%)\n\n` +
+      `I would like a personalized coaching plan based on these numbers.`;
+
+    useEstimateBtn?.setAttribute('href', buildWhatsAppUrl(waMessage));
   }
 
   sexButtons.forEach((btn) => {
@@ -228,27 +256,251 @@
     input?.addEventListener('change', updateCalculator);
   });
 
-  useEstimateBtn?.addEventListener('click', () => {
-    if (consultMessage && latestSummary) {
-      consultMessage.value = `${latestSummary}\n\nI'd love to discuss a personalized nutrition plan with Coach Syed Ayaz Shareef at ANC.`;
-    }
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-    setTimeout(() => consultMessage?.focus(), 450);
-  });
-
   updateCalculator();
 
   /* ------------------------------------------------------------------------
-     5. Wellness Insights Modal (Sample Editorial Articles)
+     4B. Tool 2: BMI (Asian & Global) + Waist-to-Height Checker -> WhatsApp
      ------------------------------------------------------------------------ */
-  /* PLACEHOLDER ARTICLES — Replace or expand with Coach Syed Ayaz Shareef's real blog articles */
+  const bmiHeight = document.getElementById('bmiHeight');
+  const bmiWeight = document.getElementById('bmiWeight');
+  const bmiWaist = document.getElementById('bmiWaist');
+  const outBmiScore = document.getElementById('outBmiScore');
+  const outBmiStatus = document.getElementById('outBmiStatus');
+  const outIdealWeight = document.getElementById('outIdealWeight');
+  const outWhtr = document.getElementById('outWhtr');
+  const sendBmiBtn = document.getElementById('sendBmiBtn');
+
+  function updateBmiTool() {
+    if (!outBmiScore) return;
+    const h = clampNumber(bmiHeight?.value, 130, 225, 172);
+    const w = clampNumber(bmiWeight?.value, 35, 220, 76);
+    const waist = clampNumber(bmiWaist?.value, 50, 170, 88);
+
+    const hMeters = h / 100;
+    const bmi = w / (hMeters * hMeters);
+    const bmiRounded = bmi.toFixed(1);
+
+    // Asian-Indian clinical metabolic BMI cutoffs + WHO context
+    let category = 'Optimal (Asian Cutoff)';
+    let isWarn = false;
+    if (bmi < 18.5) {
+      category = 'Underweight (<18.5)';
+      isWarn = true;
+    } else if (bmi < 23.0) {
+      category = 'Healthy Metabolic Range (18.5–22.9)';
+    } else if (bmi < 25.0) {
+      category = 'Overweight Risk (23.0–24.9)';
+      isWarn = true;
+    } else {
+      category = 'Elevated Metabolic Risk (25.0+)';
+      isWarn = true;
+    }
+
+    const minHealthy = Math.round(18.5 * hMeters * hMeters);
+    const maxHealthy = Math.round(22.9 * hMeters * hMeters);
+    const whtr = waist / h;
+    const whtrLabel = whtr < 0.5 ? `${whtr.toFixed(2)} (Healthy < 0.50)` : `${whtr.toFixed(2)} (Central Focus >= 0.50)`;
+
+    outBmiScore.textContent = bmiRounded;
+    if (outBmiStatus) {
+      outBmiStatus.textContent = category;
+      outBmiStatus.classList.toggle('status-badge--warn', isWarn);
+    }
+    if (outIdealWeight) outIdealWeight.textContent = `${minHealthy}–${maxHealthy} kg`;
+    if (outWhtr) outWhtr.textContent = whtrLabel;
+
+    const msg =
+      `Hello Coach Syed Ayaz Shareef (ANC),\n` +
+      `Here is my BMI & Waist-to-Height snapshot:\n\n` +
+      `• Height: ${h} cm | Weight: ${w} kg | Waist: ${waist} cm\n` +
+      `• BMI: ${bmiRounded} (${category})\n` +
+      `• Healthy Target Weight Range: ${minHealthy}–${maxHealthy} kg\n` +
+      `• Waist-to-Height Ratio: ${whtr.toFixed(2)}\n\n` +
+      `Please guide me on improving my body composition.`;
+
+    sendBmiBtn?.setAttribute('href', buildWhatsAppUrl(msg));
+  }
+
+  [bmiHeight, bmiWeight, bmiWaist].forEach((input) => {
+    input?.addEventListener('input', updateBmiTool);
+  });
+
+  updateBmiTool();
+
+  /* ------------------------------------------------------------------------
+     4C. Tool 3: Daily Hydration & Fiber Planner -> WhatsApp
+     ------------------------------------------------------------------------ */
+  const hydroWeight = document.getElementById('hydroWeight');
+  const hydroExercise = document.getElementById('hydroExercise');
+  const hydroClimate = document.getElementById('hydroClimate');
+  const outWaterLiters = document.getElementById('outWaterLiters');
+  const outWaterGlasses = document.getElementById('outWaterGlasses');
+  const outFiberGrams = document.getElementById('outFiberGrams');
+  const sendHydrationBtn = document.getElementById('sendHydrationBtn');
+
+  function updateHydrationTool() {
+    if (!outWaterLiters) return;
+    const w = clampNumber(hydroWeight?.value, 35, 200, 74);
+    const exerciseMins = clampNumber(hydroExercise?.value, 0, 180, 35);
+    const climateBonus = clampNumber(hydroClimate?.value, 0, 0.7, 0.35);
+
+    const baseLiters = w * 0.033;
+    const workoutLiters = (exerciseMins / 30) * 0.35;
+    const totalLiters = Number((baseLiters + workoutLiters + climateBonus).toFixed(1));
+    const glasses = Math.round((totalLiters * 1000) / 250);
+    const fiberGrams = Math.max(25, Math.min(42, Math.round(w * 0.42)));
+
+    outWaterLiters.textContent = `${totalLiters.toFixed(1)} L`;
+    if (outWaterGlasses) outWaterGlasses.textContent = `~${glasses} glasses (250 ml)`;
+    if (outFiberGrams) outFiberGrams.textContent = `${fiberGrams} g / day`;
+
+    const climateText = hydroClimate?.options[hydroClimate.selectedIndex]?.text || 'Moderate';
+    const msg =
+      `Hello Coach Syed Ayaz Shareef (ANC),\n` +
+      `Here is my Hydration & Fiber snapshot:\n\n` +
+      `• Weight: ${w} kg | Daily Movement: ${exerciseMins} mins\n` +
+      `• Climate: ${climateText}\n` +
+      `• Daily Water Target: ${totalLiters.toFixed(1)} L (~${glasses} glasses)\n` +
+      `• Daily Fiber Target: ${fiberGrams} g/day\n\n` +
+      `I'd love help optimizing my daily hydration & gut routine.`;
+
+    sendHydrationBtn?.setAttribute('href', buildWhatsAppUrl(msg));
+  }
+
+  [hydroWeight, hydroExercise, hydroClimate].forEach((input) => {
+    input?.addEventListener('input', updateHydrationTool);
+    input?.addEventListener('change', updateHydrationTool);
+  });
+
+  updateHydrationTool();
+
+  /* ------------------------------------------------------------------------
+     4D. Tool 4: ANC Balanced Plate Builder -> WhatsApp
+     ------------------------------------------------------------------------ */
+  const PLATE_PRESETS = {
+    'fat-loss': {
+      title: 'Sustainable Fat Loss Plate',
+      veggies: 45,
+      protein: 30,
+      carbs: 15,
+      fats: 10,
+      foods: [
+        ['Non-Starchy Veggies (45%)', 'Cucumber, spinach, bottle gourd, broccoli, salad greens, sautéed beans'],
+        ['Lean Protein (30%)', 'Grilled chicken, fish, eggs, paneer, moong dal, tofu, hung curd'],
+        ['Smart Carbs (15%)', '1 jowar/wheat roti or 1 small bowl brown/hand-pounded rice or millets'],
+        ['Healthy Fats (10%)', '1 tsp cold-pressed oil / ghee, soaked almonds, flax or chia seeds'],
+      ],
+    },
+    'metabolic': {
+      title: 'Blood Sugar & Metabolic Balance',
+      veggies: 50,
+      protein: 25,
+      carbs: 15,
+      fats: 10,
+      foods: [
+        ['High-Fiber Veggies (50%)', 'Start meals with leafy salad, okra, bitter gourd, cabbage, bell peppers'],
+        ['Protein Anchor (25%)', 'Eggs, grilled fish/chicken, sprouted chana, rajma, low-fat paneer'],
+        ['Low-GI Carbs (15%)', 'Foxtail/ragi millet, steel-cut oats, multigrain bhakri, quinoa'],
+        ['Healthy Fats (10%)', 'Walnuts, pumpkin seeds, avocado, extra-virgin olive or groundnut oil'],
+      ],
+    },
+    'muscle': {
+      title: 'Lean Strength & Recovery Plate',
+      veggies: 30,
+      protein: 35,
+      carbs: 25,
+      fats: 10,
+      foods: [
+        ['Quality Protein (35%)', 'Chicken breast, eggs, fish, soy chunks, paneer + Greek yogurt'],
+        ['Performance Carbs (25%)', 'Basmati/parboiled rice, whole wheat rotis, sweet potato, bananas'],
+        ['Micronutrient Veggies (30%)', 'Colorful stir-fry veggies, beetroot, carrots, spinach, tomatoes'],
+        ['Essential Fats (10%)', 'Whole egg yolks, peanut butter, almonds, olive oil drizzle'],
+      ],
+    },
+    'gut': {
+      title: 'Gentle Gut & Digestion Plate',
+      veggies: 35,
+      protein: 25,
+      carbs: 30,
+      fats: 10,
+      foods: [
+        ['Well-Cooked Veggies (35%)', 'Steamed zucchini, ridge gourd, carrots, pumpkin, soft greens'],
+        ['Easy-Digest Protein (25%)', 'Yellow moong dal, poached eggs, steamed fish, homemade curd/buttermilk'],
+        ['Soothing Carbs (30%)', 'Soft-cooked rice, khichdi, fermented idli, ripe banana'],
+        ['Calming Fats (10%)', '1 tsp desi cow ghee, soaked fennel/chia, light coconut milk'],
+      ],
+    },
+  };
+
+  const plateGoalBtns = Array.from(document.querySelectorAll('[data-plate-goal]'));
+  const plateRing = document.getElementById('plateRing');
+  const plateCenterLabel = document.getElementById('plateCenterLabel');
+  const plateFoodsList = document.getElementById('plateFoodsList');
+  const sendPlateBtn = document.getElementById('sendPlateBtn');
+
+  function updatePlateTool(goalKey) {
+    const preset = PLATE_PRESETS[goalKey] || PLATE_PRESETS['fat-loss'];
+    if (plateCenterLabel) {
+      plateCenterLabel.textContent = preset.title.split(' ').slice(0, 2).join('\n');
+    }
+    if (plateRing) {
+      const s1 = preset.veggies;
+      const s2 = s1 + preset.protein;
+      const s3 = s2 + preset.carbs;
+      plateRing.style.background = `conic-gradient(
+        #7ea189 0% ${s1}%,
+        #183a2f ${s1}% ${s2}%,
+        #c86d3b ${s2}% ${s3}%,
+        #d8b36a ${s3}% 100%
+      )`;
+    }
+    if (plateFoodsList) {
+      plateFoodsList.innerHTML = preset.foods
+        .map(
+          ([head, items]) => `
+            <div class="plate-food-row">
+              <div class="plate-food-row__head"><span>${head}</span></div>
+              <div class="plate-food-row__items">${items}</div>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    const msg =
+      `Hello Coach Syed Ayaz Shareef (ANC),\n` +
+      `I explored the ANC Balanced Plate Builder and want guidance for:\n\n` +
+      `• Goal: ${preset.title}\n` +
+      `• Plate Split: Veggies ${preset.veggies}%, Protein ${preset.protein}%, Smart Carbs ${preset.carbs}%, Fats ${preset.fats}%\n\n` +
+      `Please share how I can customize this for my daily home meals.`;
+
+    sendPlateBtn?.setAttribute('href', buildWhatsAppUrl(msg));
+  }
+
+  plateGoalBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.plateGoal || 'fat-loss';
+      plateGoalBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      updatePlateTool(key);
+    });
+  });
+
+  updatePlateTool('fat-loss');
+
+  /* ------------------------------------------------------------------------
+     5. Wellness Insights Modal (Editorial Articles)
+     ------------------------------------------------------------------------ */
   const ARTICLES = {
     'blood-sugar': {
       tag: 'Metabolic Wellness • 4 min read',
       title: 'Why Blood Sugar Stability Beats Calorie Obsession',
       body: `
         <p>Many clients arrive at <strong>ANC — Ayaz Nutrition Center</strong> exhausted from years of strict calorie counting and afternoon energy crashes. While total energy balance always matters, <em>how</em> your meals influence post-meal glucose and insulin shapes hunger, cravings, and metabolic flexibility.</p>
-        <h4>1. Anchor Every Meal with Quality Protein & Fiber</h4>
+        <h4>1. Anchor Every Meal with Quality Protein &amp; Fiber</h4>
         <p>Starting meals with leafy greens or fibrous vegetables followed by 25–35g of whole-food protein blunts steep glucose spikes and keeps satiety hormones steady for hours.</p>
         <h4>2. Pair Carbohydrates Intentionally</h4>
         <p>You never need to eliminate cultural staples like rice, roti, or fruit. Pairing them with healthy fats, legumes, or lean protein turns quick energy into steady fuel.</p>
@@ -263,7 +515,7 @@
         <p>Bloating, brain fog, and erratic mood are rarely isolated issues. Over 70% of your immune system and a major share of neurotransmitter signaling live along the gut lining.</p>
         <h4>Diversity Over Restriction</h4>
         <p>Instead of permanently cutting dozens of foods, the ANC protocol focuses on identifying temporary triggers, calming digestive inflammation, and gradually rebuilding microbial diversity with 20+ plant foods each week.</p>
-        <h4>Meal Timing & Nervous System State</h4>
+        <h4>Meal Timing &amp; Nervous System State</h4>
         <p>Eating rushed meals at a desk keeps the body in sympathetic "fight-or-flight" mode, impairing stomach acid and enzyme release. Three slow breaths before eating can meaningfully improve digestion.</p>
       `,
     },
@@ -351,17 +603,15 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. Consultation Inquiry Form (Static Demo Handler + Mailto Fallback)
+     7. Consultation Inquiry Form -> Opens WhatsApp API (8555844120)
      ------------------------------------------------------------------------ */
   const consultForm = document.getElementById('consultForm');
   const formAlert = document.getElementById('formAlert');
   const formSuccess = document.getElementById('formSuccess');
   const formSuccessSummary = document.getElementById('formSuccessSummary');
+  const whatsappFallbackBtn = document.getElementById('whatsappFallbackBtn');
   const mailtoFallbackBtn = document.getElementById('mailtoFallbackBtn');
   const resetFormBtn = document.getElementById('resetFormBtn');
-
-  // PLACEHOLDER CONTACT EMAIL — Update to Coach Syed Ayaz Shareef's real email address
-  const COACH_EMAIL = 'hello@ayaznutritioncenter.example';
 
   consultForm?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -373,33 +623,45 @@
     const name = document.getElementById('consultName')?.value.trim() || '';
     const email = document.getElementById('consultEmail')?.value.trim() || '';
     const phone = document.getElementById('consultPhone')?.value.trim() || 'Not provided';
-    const program = programSelect?.value || 'General Discovery Call';
+    const program = programSelect?.value || 'Free 15-Min Discovery Call';
     const mode = document.getElementById('consultMode')?.value || 'Virtual Video Call';
-    const message = consultMessage?.value.trim() || '';
+    const message = document.getElementById('consultMessage')?.value.trim() || '';
 
     if (name.length < 2 || !email.includes('@')) {
       if (formAlert) {
-        formAlert.textContent = 'Please enter your full name and a valid email address so ANC can reply.';
+        formAlert.textContent = 'Please enter your full name and a valid email address before submitting.';
         formAlert.classList.add('is-visible');
       }
       return;
     }
 
-    const subject = encodeURIComponent(`ANC Consultation Request — ${program} (${name})`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nPhone/WhatsApp: ${phone}\nProgram: ${program}\nPreferred Mode: ${mode}\n\nNotes:\n${message || 'Interested in starting a nutrition coaching plan.'}`
-    );
+    const whatsappText =
+      `Hello Coach Syed Ayaz Shareef (ANC - Ayaz Nutrition Center),\n` +
+      `I would like to submit a consultation request:\n\n` +
+      `• Name: ${name}\n` +
+      `• Email: ${email}\n` +
+      `• Phone / WhatsApp: ${phone}\n` +
+      `• Preferred Mode: ${mode}\n` +
+      `• Program: ${program}\n` +
+      `• Primary Health Goals: ${message || 'Interested in starting a personalized nutrition coaching plan.'}`;
 
-    if (mailtoFallbackBtn) {
-      mailtoFallbackBtn.setAttribute('href', `mailto:${COACH_EMAIL}?subject=${subject}&body=${body}`);
-    }
+    const whatsappUrl = buildWhatsAppUrl(whatsappText);
+
+    const subject = encodeURIComponent(`ANC Consultation Request — ${program} (${name})`);
+    const body = encodeURIComponent(whatsappText);
+
+    whatsappFallbackBtn?.setAttribute('href', whatsappUrl);
+    mailtoFallbackBtn?.setAttribute('href', `mailto:${COACH_EMAIL}?subject=${subject}&body=${body}`);
 
     if (formSuccessSummary) {
-      formSuccessSummary.textContent = `Thank you, ${name}. Your placeholder consultation request for "${program}" (${mode}) has been captured locally. Connect a backend like Formspree or send directly via email below.`;
+      formSuccessSummary.textContent = `Thank you, ${name}. WhatsApp is opening with your consultation details for "${program}" (${mode}) addressed to Coach Syed Ayaz Shareef.`;
     }
 
     consultForm.style.display = 'none';
     formSuccess?.classList.add('is-visible');
+
+    // Open WhatsApp API directly on submission
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   });
 
   resetFormBtn?.addEventListener('click', () => {
