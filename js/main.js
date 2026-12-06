@@ -402,10 +402,10 @@
       carbs: 15,
       fats: 10,
       foods: [
-        ['Non-Starchy Veggies (45%)', 'Cucumber, spinach, bottle gourd, broccoli, salad greens, sautéed beans'],
-        ['Lean Protein (30%)', 'Grilled chicken, fish, eggs, paneer, moong dal, tofu, hung curd'],
-        ['Smart Carbs (15%)', '1 jowar/wheat roti or 1 small bowl brown/hand-pounded rice or millets'],
-        ['Healthy Fats (10%)', '1 tsp cold-pressed oil / ghee, soaked almonds, flax or chia seeds'],
+        ['Non-Starchy Veggies (45%)', 'Sorakaya (bottle gourd), beerakaya, dondakaya, palakura, dosakaya & cucumber-onion salad'],
+        ['Lean Protein (30%)', 'Hyderabadi grilled chicken/fish, boiled eggs, palakura pappu, pesarattu or thick curd'],
+        ['Smart Carbs (15%)', '1 jonna rotte (jowar roti), foxtail millet (korralu) or 1 small katori hand-pounded sona masoori rice'],
+        ['Healthy Fats (10%)', 'Roasted palli (peanuts), nuvvula (sesame) podi, 1 tsp cold-pressed groundnut oil or ghee'],
       ],
     },
     'metabolic': {
@@ -415,10 +415,10 @@
       carbs: 15,
       fats: 10,
       foods: [
-        ['High-Fiber Veggies (50%)', 'Start meals with leafy salad, okra, bitter gourd, cabbage, bell peppers'],
-        ['Protein Anchor (25%)', 'Eggs, grilled fish/chicken, sprouted chana, rajma, low-fat paneer'],
-        ['Low-GI Carbs (15%)', 'Foxtail/ragi millet, steel-cut oats, multigrain bhakri, quinoa'],
-        ['Healthy Fats (10%)', 'Walnuts, pumpkin seeds, avocado, extra-virgin olive or groundnut oil'],
+        ['High-Fiber Veggies (50%)', 'Start with kachumber salad, kakarakaya (bitter gourd), bendakaya (okra), thotakura or gongura'],
+        ['Protein Anchor (25%)', 'Boiled/bhurji eggs, steamed fish/chicken, sprouted pesalu (green moong), khatti dal or paneer'],
+        ['Low-GI Carbs (15%)', 'Jonna rotte (jowar bhakri), ragi sangati, sajja (bajra) roti or foxtail millet (korralu)'],
+        ['Healthy Fats (10%)', 'Soaked almonds, karivepaku-flax podi, crushed peanuts or 1 tsp cold-pressed sesame oil'],
       ],
     },
     'muscle': {
@@ -428,10 +428,10 @@
       carbs: 25,
       fats: 10,
       foods: [
-        ['Quality Protein (35%)', 'Chicken breast, eggs, fish, soy chunks, paneer + Greek yogurt'],
-        ['Performance Carbs (25%)', 'Basmati/parboiled rice, whole wheat rotis, sweet potato, bananas'],
-        ['Micronutrient Veggies (30%)', 'Colorful stir-fry veggies, beetroot, carrots, spinach, tomatoes'],
-        ['Essential Fats (10%)', 'Whole egg yolks, peanut butter, almonds, olive oil drizzle'],
+        ['Quality Protein (35%)', 'Natu kodi / chicken breast, fish pulusu/grill, whole eggs + egg whites, chana sundal & thick perugu'],
+        ['Performance Carbs (25%)', 'Sona masoori / parboiled rice, jonna or wheat rotis, ragi malt, sweet potato & yelakki banana'],
+        ['Micronutrient Veggies (30%)', 'Mulakkada (drumstick) sambar veggies, beans-carrot poriyal, palakura & tomato-pepper rasam'],
+        ['Essential Fats (10%)', 'Whole egg yolks, roasted palli / peanut chutney, soaked almonds & 1 tsp cow ghee'],
       ],
     },
     'gut': {
@@ -441,10 +441,10 @@
       carbs: 30,
       fats: 10,
       foods: [
-        ['Well-Cooked Veggies (35%)', 'Steamed zucchini, ridge gourd, carrots, pumpkin, soft greens'],
-        ['Easy-Digest Protein (25%)', 'Yellow moong dal, poached eggs, steamed fish, homemade curd/buttermilk'],
-        ['Soothing Carbs (30%)', 'Soft-cooked rice, khichdi, fermented idli, ripe banana'],
-        ['Calming Fats (10%)', '1 tsp desi cow ghee, soaked fennel/chia, light coconut milk'],
+        ['Well-Cooked Veggies (35%)', 'Steamed sorakaya (bottle gourd), beerakaya (ridge gourd), pumpkin & soft dosakaya'],
+        ['Easy-Digest Protein (25%)', 'Pesara pappu (yellow moong dal), steamed fish, soft egg bhurji, homemade curd & majjiga (buttermilk)'],
+        ['Soothing Carbs (30%)', 'Soft-cooked sona masoori rice, moong khichdi, steamed idli, light pongal or ripe banana'],
+        ['Calming Fats (10%)', '1 tsp desi cow ghee, soaked sabja/fennel water, fresh grated coconut & jeera tempering'],
       ],
     },
   };
